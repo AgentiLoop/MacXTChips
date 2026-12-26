@@ -19,12 +19,11 @@ Each directory retains its sources, tests, specifications, notices, provenance r
 
 ## Checkout layout
 
-This repository currently uses a local-path dependency on `../MacXT/Packages/MacXTHost` for `EmulatorMedia`. A sibling MacXT checkout is required; this is not yet a self-contained URL-only SwiftPM dependency.
+This repository uses a local-path dependency on the public sibling `../MacXTHost` for `EmulatorMedia`. No MacXT app checkout is required. Keep both repositories beside each other; this is not a URL-only SwiftPM dependency.
 
 ```text
 workspace/
-  MacXT/
-    Packages/MacXTHost/
+  MacXTHost/
   MacXTChips/
 ```
 
