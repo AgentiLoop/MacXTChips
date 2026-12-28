@@ -119,6 +119,10 @@ public struct SCSITarget {
     // MARK: Commands
 
     public mutating func execute(_ cdb: [UInt8]) -> Reply {
+        if cdb.first == 0x12, cdb.count == 6, cdb[1] == 0, cdb[2] == 0,
+           cdb[3] == 0, cdb[5] == 0 {
+            return .giving(identity(unit: 0), room: Int(cdb[4]))
+        }
         // The common, fully valid readiness poll needs no packed command fields.
         if cdb.first == 0, cdb.count == 6, cdb[1] == 0, cdb[2] == 0,
            cdb[3] == 0, cdb[4] == 0, cdb[5] == 0 {
