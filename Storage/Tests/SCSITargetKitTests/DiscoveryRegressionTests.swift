@@ -84,19 +84,63 @@ func resetNotificationSurvivesInquiryAndAbsentLUNSense(cdROM: Bool) throws {
     #expect(try Data(contentsOf: url) == image)
 }
 
-@Test func mediaInsertionDoesNotCreateAResetNotification() throws {
-    var target = try SCSITarget(cdROMDrive: nil)
+@Test func mediaInsertionAnnouncesChangeWithoutReplacingPendingReset() throws {
+    let media = Media(data: Data(repeating: 0, count: 2048))
+    let ready: [UInt8] = [0, 0, 0, 0, 0, 0]
+    let request: [UInt8] = [3, 0, 0, 0, 18, 0]
+    var target = try SCSITarget(cdROMDrive: media)
+    #expect(target.execute(ready).status == 0)
+    target.eject()
+    #expect(target.execute(ready).status == 2)
+    #expect(target.execute(request).data[12] == 0x3A)
+    try target.insert(media)
+    #expect(target.execute([0x12, 0, 0, 0, 36, 0]).status == 0)
+    #expect(target.execute(request).data[2] == 0)
+    #expect(target.execute([3, 0, 0, 0, 0, 0]).data.isEmpty)
+    #expect(target.execute([0, 0x20, 0, 0, 0, 0]).status == 2)
+    #expect(target.execute([3, 0x20, 0, 0, 18, 0]).data[12] == 0x25)
+    #expect(target.execute(ready).status == 2)
+    let changed = target.execute(request).data
+    #expect(changed[2] == 6 && changed[12] == 0x28)
+    #expect(target.execute(ready).status == 0)
+    #expect(target.execute(request).data[2] == 0)
     target.reset()
-    #expect(target.execute([0, 0, 0, 0, 0, 0]).status == 2)
-    #expect(target.execute([3, 0, 0, 0, 18, 0]).data[12] == 0x29)
-    #expect(target.execute([0, 0, 0, 0, 0, 0]).status == 2)
-    let emptyDriveSense = target.execute([3, 0, 0, 0, 18, 0]).data
-    #expect(emptyDriveSense[2] == 2 && emptyDriveSense[12] == 0x3A)
-    try target.insert(Media(data: Data(repeating: 0, count: 2048)))
-    #expect(target.execute([0, 0, 0, 0, 0, 0]).status == 0)
-    // Insertion is not a bus reset, and must not cancel an already pending one either.
+    try target.insert(media)
+    #expect(target.execute(ready).status == 2)
+    #expect(target.execute(request).data[12] == 0x29)
+    try target.insert(media)
     target.reset()
-    try target.insert(Media(data: Data(repeating: 0, count: 2048)))
-    #expect(target.execute([0, 0, 0, 0, 0, 0]).status == 2)
-    #expect(target.execute([3, 0, 0, 0, 18, 0]).data[12] == 0x29)
+    #expect(target.execute(ready).status == 2)
+    #expect(target.execute(request).data[12] == 0x29)
+    try target.insert(media)
+    target.eject()
+    #expect(target.execute(ready).status == 2)
+    #expect(target.execute(request).data[12] == 0x3A)
+    try target.insert(media)
+    // Data commands must also announce the change before transferring anything.
+    let read = target.execute([0x28, 0, 0, 0, 0, 0, 0, 0, 1, 0])
+    #expect(read.status == 2 && read.data.isEmpty)
+    #expect(target.execute(request).data[12] == 0x28)
+    #expect(target.execute([0x28, 0, 0, 0, 0, 0, 0, 0, 1, 0]).data.count == 2048)
+}
+
+@Test func readinessFastPathPreservesValidationAndSense() throws {
+    let ready: [UInt8] = [0, 0, 0, 0, 0, 0]
+    let request: [UInt8] = [3, 0, 0, 0, 18, 0]
+    for index in 1..<6 {
+        for value in [UInt8(1), 0x20, 0x80, 0xFF] {
+            var target = try SCSITarget(image: Data(repeating: 0, count: 2048), medium: .cdROM)
+            var invalid = ready
+            invalid[index] = value
+            #expect(target.execute(invalid).status == 2)
+            // A successful readiness poll does not erase a previous failure.
+            #expect(target.execute(ready).status == 0)
+            #expect(target.execute(request).data[2] == 5)
+        }
+    }
+    for count in [0, 1, 5, 7, 10] {
+        var target = try SCSITarget(cdROMDrive: nil)
+        #expect(target.execute(Array(repeating: 0, count: count)).status == 2)
+        #expect(target.execute(request).data[12] == 0x24)
+    }
 }

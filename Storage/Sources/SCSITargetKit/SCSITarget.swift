@@ -46,7 +46,7 @@ public struct SCSITarget {
     /// The medium in the drive, for watching its activity.
     public private(set) var currentMedia: Media?
     private var sense = Sense.none
-    private var wasReset = false
+    private var pendingAttention: UInt8 = 0
     /// The block the next data of a write go to.
     private var writePosition = 0
     private var rootClock = RootClock()
@@ -76,6 +76,7 @@ public struct SCSITarget {
         medium = .cdROM
         isRemovable = true
         if let media { try insert(media) }
+        pendingAttention = 0
     }
 
     /// A medium that stays: it has to be whole blocks.
@@ -100,22 +101,35 @@ public struct SCSITarget {
         currentMedia = media.blockAlignedAppleMap() ?? media
         sense = .none
         rootClock.forget()
+        if pendingAttention != 0x29 { pendingAttention = 0x28 }
     }
 
     public mutating func eject() {
         guard isRemovable else { return }
         currentMedia = nil
         rootClock.forget()
+        if pendingAttention == 0x28 { pendingAttention = 0 }
     }
 
     public mutating func reset() {
         sense = .none
-        wasReset = true
+        pendingAttention = 0x29
     }
 
     // MARK: Commands
 
     public mutating func execute(_ cdb: [UInt8]) -> Reply {
+        // The common, fully valid readiness poll needs no packed command fields.
+        if cdb.first == 0, cdb.count == 6, cdb[1] == 0, cdb[2] == 0,
+           cdb[3] == 0, cdb[4] == 0, cdb[5] == 0 {
+            if pendingAttention != 0 {
+                sense = Sense(key: 6, code: pendingAttention)
+                pendingAttention = 0
+                return .checkCondition
+            }
+            guard hasMedia else { sense = .notReady; return .checkCondition }
+            return .good
+        }
         do throws(Sense) {
             return try perform(CommandBlock(cdb))
         } catch {
@@ -127,10 +141,11 @@ public struct SCSITarget {
     private mutating func perform(_ command: CommandBlock) throws(Sense) -> Reply {
         if !command.operation.isAlwaysAnswered {
             if command.unit != 0 { throw .absentUnit }
-            // The first command after a reset is told of it, and does nothing else.
-            if wasReset {
-                wasReset = false
-                throw .wasReset
+            // Announce a reset or later disc insertion before doing the command.
+            if pendingAttention != 0 {
+                let code = pendingAttention
+                pendingAttention = 0
+                throw Sense(key: 6, code: code)
             }
         }
         switch command.operation {
@@ -169,12 +184,20 @@ public struct SCSITarget {
 
     /// Hands over what was kept of the last failure, and forgets it. A unit that is not there has
     /// a sense of its own, and leaves this one's alone.
+    private static let noSenseData = Data(Sense.none.report)
+
     private mutating func requestSense(_ command: CommandBlock) -> Reply {
         // Room for none is none: SCSI-2, 7.2.6. (Four bytes are what 8.2.1 asks of a target that has
         // been changed back to SCSI-1, which this one cannot be.)
         let room = Int(command[4])
         guard command.unit == 0 else { return .giving(Sense.absentUnit.report, room: room) }
-        defer { sense = .none; wasReset = false }
+        defer {
+            sense = .none
+            if pendingAttention == 0x29 { pendingAttention = 0 }
+        }
+        if sense == .none, room >= 18 {
+            return Reply(status: 0, data: Self.noSenseData)
+        }
         return .giving(sense.report, room: room)
     }
 
