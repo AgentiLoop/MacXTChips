@@ -1,3 +1,13 @@
+// Historical provenance: MacXT's original serial controller was derived from Previous.
+// The reset sequence in MacXT 4f9cee8, Sources/MacXT/SCC.swift:67-82, corresponds to
+// Previous r1901, src/scc.c:628-648. This implementation has since been rewritten;
+// its current reset delegates to Channel rather than retaining that register-array sequence.
+// Credit: Previous NeXT Emulator and its contributors. Previous's readme.previous.txt
+// (r1901:588) names Andreas Grabher, Simon Schubiger and Gilles Fétis as project authors;
+// src/scc.c does not identify an individual author. These are project-level credits.
+// Upstream: https://svn.code.sf.net/p/previous/code/!svn/bc/1901/trunk/src/scc.c
+// This origin credit does not replace the manual references below or existing license notices.
+//
 // The Zilog Z8530 serial controller of a NeXT board, with nothing on its two lines.
 //
 // This file is the chip as the board reaches it: the register pointer, the registers behind it and
