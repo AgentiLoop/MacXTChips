@@ -1,3 +1,11 @@
+// Origin credit: Previous NeXT Emulator (r1901, https://sourceforge.net/projects/previous/).
+// Comments in MacXT's first clock chip (4f9cee8, RTCSerial.swift:70 and 215) name Previous's own
+// functions RTC_Reset and Timing_SetUnixTimeStruct (src/rtcnvram.c:827 and 144).
+// Previous's readme.previous.txt:588 names Andreas Grabher, Simon Schubiger and Gilles Fétis as
+// its authors; src/rtcnvram.c names no individual author, so this credit is to the project.
+// This records where the code began; it has been rewritten since. Evidence and limits: MacXT's
+// Documentation/PREVIOUS_SOURCE_ATTRIBUTION_2026-12-29.md. Notices and references below still apply.
+//
 // The Motorola MC68HC68T1 clock chip: 32 bytes of RAM and a clock behind a serial line.
 //
 // This file is the chip: its registers and the transfers that reach them. SerialTransfer.swift is

@@ -1,3 +1,11 @@
+// Origin credit: Previous NeXT Emulator (r1901, https://sourceforge.net/projects/previous/).
+// MacXT's first Bt463 (4f9cee8, Bt463.swift:44-53) gave Previous's ID $2A and revision $0A
+// (src/ramdac.c:27-28); MacXT commit ee4b94a records that these were Previous's and removed them.
+// Previous's readme.previous.txt:588 names Andreas Grabher, Simon Schubiger and Gilles Fétis as
+// its authors; src/ramdac.c names no individual author, so this credit is to the project.
+// This records where the code began; it has been rewritten since. Evidence and limits: MacXT's
+// Documentation/PREVIOUS_SOURCE_ATTRIBUTION_2026-12-29.md. Notices and references below still apply.
+//
 // The host's side of a Brooktree Bt463 RAMDAC: an address, and the registers and colours it moves
 // over by itself.
 //

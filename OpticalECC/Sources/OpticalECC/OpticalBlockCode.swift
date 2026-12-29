@@ -1,3 +1,10 @@
+// Origin credit: Previous NeXT Emulator (r1901, https://sourceforge.net/projects/previous/).
+// MacXT's first version (4f9cee8, Optical.swift:352-374) encoded and decoded a block in the same
+// order of steps as src/rs.c:339-378; MacXT commit 09ae4f1 records that order as Previous's.
+// src/rs.c:10 says: "This implementation has been written by Olivier Galibert."
+// This records where the code began; it has been rewritten since. Evidence and limits: MacXT's
+// Documentation/PREVIOUS_SOURCE_ATTRIBUTION_2026-12-29.md. Notices and references below still apply.
+//
 // The error-correcting code around a 1024-byte block of an optical disk: 32 rows of 32 bytes,
 // made 36 rows of 36 by four check bytes behind every row and below every column.
 //
