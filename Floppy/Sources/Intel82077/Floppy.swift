@@ -1,3 +1,13 @@
+// Historical provenance: the original MacXT floppy controller used Previous's timing
+// table (MacXT 4f9cee8, Sources/MacXT/Floppy.swift:113-122; Previous r1901,
+// src/floppy.c:321-331). The current drive instead divides a revolution by its sector
+// count (Diskette.swift, Drive.sectorTime); this credit records origin, not unchanged code.
+// Credit: Previous NeXT Emulator and its contributors. Its readme.previous.txt:588
+// (r1901) names Andreas Grabher, Simon Schubiger and Gilles Fétis as project authors;
+// src/floppy.c does not name an individual author. These are project-level credits.
+// Upstream: https://svn.code.sf.net/p/previous/code/!svn/bc/1901/trunk/src/floppy.c
+// Existing license notices and the hardware references below remain applicable.
+//
 // The Intel 82077 floppy disk controller of a NeXT board, and the register the boards put beside
 // it.
 //
