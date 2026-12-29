@@ -19,7 +19,7 @@ let package = Package(
         .library(name: "Bt463RAMDAC", targets: ["Bt463RAMDAC"])
     ],
     dependencies: [
-        .package(url: "https://github.com/AgentiLoop/MacXTHost.git", revision: "f95149a862475b8bea1664fb6bafc3e6b42b4b70")
+        .package(url: "https://github.com/AgentiLoop/MacXTHost.git", revision: "aee4784fbf0fb442227c51620e9cae426d3909d9")
     ],
     targets: [
         .target(name: "OpticalECC", dependencies: [], path: "OpticalECC/Sources/OpticalECC"),

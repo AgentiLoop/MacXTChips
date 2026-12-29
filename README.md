@@ -1,5 +1,17 @@
 # MacXTChips
 
+## License and attribution
+
+**MacXT is based on Previous NeXT Emulator.** This package is part of the
+MacXT project and is distributed under **GPL-2.0-or-later**; see [LICENSE](LICENSE).
+Previous is by Andreas Grabher, Simon Schubiger, Gilles Fétis and its contributors.
+See [Previous](https://previous.nextcommunity.net/) and its
+[source](https://sourceforge.net/projects/previous/).
+
+The separate M68K package retains its existing MIT license and is not relicensed.
+Existing third-party copyright and license notices remain applicable.
+No NeXT ROM or operating-system license is granted by this project.
+
 Swift models of peripheral chips and a SCSI target layer, extracted from MacXT. Requires Swift 6 and macOS 14 or later.
 
 ## Libraries
@@ -15,7 +27,7 @@ Swift models of peripheral chips and a SCSI target layer, extracted from MacXT. 
 | `MB8795Ethernet` | `Ethernet` |
 | `Bt463RAMDAC` | `RAMDAC` |
 
-Each directory retains its sources, tests, specifications, notices, provenance records and MIT license. Existing product names and imports are unchanged.
+Each directory retains its sources, tests, specifications, notices, provenance records and GPL-2.0-or-later license. Existing product names and imports are unchanged.
 
 ## Checkout layout
 

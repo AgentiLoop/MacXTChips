@@ -1,0 +1,14 @@
+{
+  "originHash" : "d083ad4441e9075d520aa466c0fa53611891f2e9f839067aa5affa599bdae8ae",
+  "pins" : [
+    {
+      "identity" : "macxthost",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/AgentiLoop/MacXTHost.git",
+      "state" : {
+        "revision" : "aee4784fbf0fb442227c51620e9cae426d3909d9"
+      }
+    }
+  ],
+  "version" : 3
+}
