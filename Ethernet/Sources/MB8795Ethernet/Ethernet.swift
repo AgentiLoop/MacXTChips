@@ -1,3 +1,12 @@
+// Historical source credit: MacXT's earlier Ethernet model followed Previous
+// NeXT Emulator's transmit flow (src/ethernet.c, r1901:562-602); compare MacXT
+// 4f9cee8 Sources/MacXT/Ethernet.swift:235-260, including the ordered underflow,
+// disconnected-link and end-of-packet handling. Credit Previous and its contributors.
+// Its project authors are Andreas Grabher, Simon Schubiger and Gilles Fétis.
+// The event-driven implementation below replaces that earlier model; this credit
+// records historical origin, not a claim that the current routines are translations.
+// Previous's source notice is GPL-2.0-or-later; see this package's NOTICE.md.
+//
 // The Ethernet controller of a NeXT board: Fujitsu's MB8795B on the NeXTcube and NeXTstation
 // Color, and the controller of the turbo boards, which answers at the same registers.
 //
