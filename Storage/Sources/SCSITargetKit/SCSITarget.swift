@@ -1,3 +1,12 @@
+// Historical source credit: Previous NeXT Emulator and its contributors.
+// MacXT 4f9cee8 Sources/MacXT/SCSITarget.swift:169-176 uses the same mode-page
+// payload choices as Previous r1901 src/scsi.c:355-410, including retry count
+// 0x1B and the format-page interleave and medium flags. Its removable-drive
+// identity (:225-227) also matches Previous's SONY/CD-ROM CDU-541/2.6a entry
+// (src/scsi.c:189). This records the earlier model, not a blanket claim about
+// the replacement below, which identifies its devices as MacXT.
+// Previous's source notice is GPL-2.0-or-later; see this package's NOTICE.md.
+//
 // A SCSI-2 target with one logical unit: a disk image, a writable disk, or a CD-ROM drive.
 //
 // This file is the device: its medium, what each command does, and what it remembers between
