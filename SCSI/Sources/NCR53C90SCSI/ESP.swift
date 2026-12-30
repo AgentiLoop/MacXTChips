@@ -1,3 +1,12 @@
+// Historical source credit: MacXT's earlier ESP command queue followed Previous
+// NeXT Emulator's src/esp.c (r1901:503-519). Compare MacXT 4f9cee8
+// Sources/MacXT/ESP.swift:291-305: clear the active command, preserve a queued
+// reset, then promote and start a waiting command when execution finishes.
+// Credit Previous and its contributors; its project authors are Andreas Grabher,
+// Simon Schubiger and Gilles Fétis. This replacement rejects overlapping commands
+// instead; the credit records historical origin, not unchanged current code.
+// Previous's source notice is GPL-2.0-or-later; see this package's NOTICE.md.
+//
 // The NCR 53C90A SCSI controller of NeXT's boards, and NeXT's two registers beside it.
 //
 // This file is the chip as the guest and the DMA channel see it: its registers, what a command
